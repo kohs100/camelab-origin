@@ -11,6 +11,16 @@ from origin.session import Origin
 
 EDGE_PAD = 0.01  # in; page margin around the legend and the Y title
 LEGEND_GAP = 0.06  # in; legend bottom -> frame top
+LABEL_GAP = 0.015  # in; bottom edge of the axis line -> top of the X label ink
+# Measured on 300 dpi exports of 16 pt rotated labels at 20/30/45 deg (0.084-0.091 in): the ink
+# starts this far below the text object's box top. Zero text margins don't change it.
+TEXT_INK_TOP = 0.088
+
+
+def below_axis(gap: float = LABEL_GAP) -> float:
+    """Frame bottom -> top of the X label text boxes, for an ink gap of `gap` inches below the
+    axis line (the frame edge is the line's center)."""
+    return style.FRAME_WIDTH_PT / 2 / 72 + gap - TEXT_INK_TOP
 
 
 # --- legend --------------------------------------------------------------------

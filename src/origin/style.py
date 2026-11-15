@@ -11,9 +11,7 @@ PAGE_HEIGHT_IN = 2.3
 TICK_LABEL_PT = 16
 AXIS_TITLE_PT = 18
 FRAME_WIDTH_PT = 1.5
-LEGEND_PT = 16
 HATCH_LINE_WIDTH = 1  # Pattern.Width of hatched fills
-LEGEND_LINE_SPACE = -9  # %
 BLACK = rgb(0, 0, 0)
 WHITE = rgb(255, 255, 255)
 
@@ -34,20 +32,17 @@ DARK_RED = rgb(0xC0, 0x0E, 0x0E)
 # Tick style codes in the layer format tree (verified by rendering).
 TICKS_IN_OUT, TICKS_IN, TICKS_OUT, TICKS_NONE = 0, 1, 2, 3
 MAJOR_TICK_LENGTH = 4
-# Left and bottom axes (no 2nd Y axis): line plus outward major/minor ticks.
-AXIS_WITH_TICKS = {
-    "Show": 1, "LineShow": 1, "Major": TICKS_OUT, "Minor": TICKS_OUT, "Length": MAJOR_TICK_LENGTH,
-    "Color": BLACK, "Width": FRAME_WIDTH_PT,
-}
+# Only what the theme doesn't set: the theme gives every axis outward major/minor ticks of
+# length 4, black, and 16/18 pt labels/titles; it leaves line/tick widths at the default.
+# Left and bottom axes (no 2nd Y axis): line plus the theme's outward ticks.
+AXIS_WITH_TICKS = {"Show": 1, "LineShow": 1, "Width": FRAME_WIDTH_PT}
 # Axis whose tick labels name ranges (e.g. heatmap rows/columns): only minor ticks, which sit
 # on the range boundaries; length doubled since minor ticks are drawn at half the major length.
 # Pair with {"Scale": {"MinorTicksCount": 1}} so one minor tick falls between labels.
-RANGE_AXIS_WITH_TICKS = {
-    **AXIS_WITH_TICKS, "Major": TICKS_NONE, "Minor": TICKS_OUT, "Length": 2 * MAJOR_TICK_LENGTH,
-}
+RANGE_AXIS_WITH_TICKS = {**AXIS_WITH_TICKS, "Major": TICKS_NONE, "Length": 2 * MAJOR_TICK_LENGTH}
 # Top and right axes: just the line, completing the black plot frame.
 FRAME_NO_TICKS = {
-    "Show": 1, "LineShow": 1, "Major": TICKS_NONE, "Minor": TICKS_NONE, "Color": BLACK, "Width": FRAME_WIDTH_PT,
+    "Show": 1, "LineShow": 1, "Major": TICKS_NONE, "Minor": TICKS_NONE, "Width": FRAME_WIDTH_PT,
 }
 # Text object Alignment.Horizontal value that center-aligns multi-line text.
 ALIGN_CENTER = 1
@@ -160,27 +155,8 @@ def add_text(og: Origin, name: str, text: str, size: float = TICK_LABEL_PT, rota
     og.lt("doc -uw;")
 
 
-def style_legend(og: Origin, name: str = "Legend", line_space: int = LEGEND_LINE_SPACE) -> None:
-    # Symbol sizes are percentages when stored as negative numbers (as the Legend dialog
-    # saves them, e.g. examples/example_grouped_bar.opju); positive values are ignored for blocks.
-    og.apply_object_format(
-        name,
-        {
-            "Font": {"Face": font_index(og), "Size": LEGEND_PT},
-            "LineSpaceAuto": 0,
-            "LineSpace": line_space,
-            "Symbol": {
-                "LineSymbolGap": 30,
-                "Size": -100,
-                "BlockWidth": -80,
-                "BlockHeight": -80,
-                "LineThickness": -100,
-                "LegendSymbolWidth": -50,
-                "FontSize": -100,
-            },
-            "Background": {
-                "Border": {"Color": 0, "Style": 0, "Width": 1},  # color index 0 = black
-                "Dimension": {"Left": 0, "Top": 0, "Right": 0, "Bottom": 0},
-            },
-        },
-    )
+def style_legend(og: Origin, name: str = "Legend") -> None:
+    """Legend settings the theme doesn't cover. The theme (Paper2) sets size 16, line spacing
+    -9, the symbol sizes, the black 1 pt border and zero margins -- but only on a legend that
+    exists when the theme is applied (see Figure.plot)."""
+    og.apply_object_format(name, {"Font": {"Face": font_index(og)}, "Background": {"Border": {"Style": 0}}})

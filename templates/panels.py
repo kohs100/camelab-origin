@@ -20,7 +20,7 @@ X_TITLE, X_FROM, X_TO, X_STEP = "Time (us)", 0, 900, 200
 Y_TITLE = f"Per-engine{style.NEWLINE}Utilization (%)"
 Y_FROM, Y_TO, Y_STEP = 0, 110, 50
 LAYER_LEFT, LAYER_W, RIGHT_PAD = 0.9, 1.9, 0.2
-BOTTOM_ROOM = 0.5  # in below the bottom panel: tick labels + X title
+BOTTOM_ROOM = 0.44  # in below the bottom panel: tick labels + X title
 X_TITLE_TOP = 0.2  # in; frame bottom -> X title top
 BOX_PAD = 0.03  # in; panel name box -> frame corner
 
@@ -46,11 +46,12 @@ def build(folder):
             first = 2 + i * k
             cmd = f"plotxy iy:={sheet}!(1,{first}:{first + k - 1}) plot:={charts.PLOT_LINE}"
             if i == 0:
-                graph = fig.plot(f"{cmd} ogl:=[<new>];")
+                graph = fig.plot(f"{cmd} ogl:=[<new>];", theme=False)
             else:
                 og.lt(f"{cmd} ogl:=<new>;")
-
+        # Theme after all layers exist: layers added later don't get it.
         og.activate(graph, 1)
+        style.apply_theme(og)
         legend_w, legend_h, _ = layout.fit_legend(og, layout.legend_plots([s[1] for s in SERIES]))
         layout.fit_page(og, LAYER_LEFT + LAYER_W + RIGHT_PAD, legend_w)
         top, height = layout.frame_below_legend(legend_h, BOTTOM_ROOM)
@@ -61,12 +62,10 @@ def build(folder):
             last = i == len(panels) - 1
             fr = style.Frame(LAYER_LEFT, top + i * panel_h, LAYER_W, panel_h, X_FROM, X_TO, Y_FROM, Y_TO)
             y_axis = charts.value_y_axis(Y_FROM, Y_TO, Y_STEP, label_offset=20, minor=0)
-            y_axis["Y"]["Labels"]["LeftLabels"]["Font"] = {"Size": style.TICK_LABEL_PT}
             if not last:  # the "0" would collide with the "100" of the panel below
                 y_axis["Y"].update(charts.hide_zero_label())
             x_axis = charts.value_x_axis(X_FROM, X_TO, X_STEP, label_offset=25, grid=True,
                                          show_labels=last, ticks=last)
-            x_axis["X"]["Labels"]["BottomLabels"]["Font"] = {"Size": style.TICK_LABEL_PT}
             fmt = {"Dimension": fr.layer_dimension() if i == 0 else
                    {"Units": 6, "Left": 0, "Top": 100 * i, "Width": 100, "Height": 100},
                    "Axes": {**x_axis, **y_axis}}

@@ -26,7 +26,6 @@ RIGHT_PAD = 0.03
 # must exceed the 16 pt text height (~0.22 in). 0 = horizontal, centered under the cluster.
 LABEL_ANGLE = 45
 LABEL_RIGHT = 0.45  # rotated labels end this many bars right of the cluster center
-LABEL_GAP = 0.02  # in; axis -> labels
 
 
 def read(rows):
@@ -58,7 +57,7 @@ def build(folder):
 
         # Cluster names: measured first, they set the frame's bottom margin.
         labels, label_h = layout.x_labels(og, clusters, LABEL_ANGLE)
-        top, height = layout.frame_below_legend(legend_h, LABEL_GAP + label_h + layout.EDGE_PAD)
+        top, height = layout.frame_below_legend(legend_h, layout.below_axis() + label_h + layout.EDGE_PAD)
         fr = style.Frame(LAYER_LEFT, top, layer_w, height, 0.5, n + 0.5, Y_FROM, Y_TO)
         og.apply_layer_format({"Dimension": fr.layer_dimension(),
                                "Axes": {**charts.cluster_x_axis(n, per), **charts.value_y_axis(Y_FROM, Y_TO, Y_STEP)}})
@@ -70,7 +69,7 @@ def build(folder):
             layout.ref_line(og, 0.5, n + 0.5, REF_Y)
         centers = [k * per + (per + 1) / 2 for k in range(len(clusters))]
         anchors = [fr.page_x(c + (LABEL_RIGHT if LABEL_ANGLE else 0)) for c in centers]
-        layout.place_x_labels(og, labels, anchors, fr.bottom + LABEL_GAP, LABEL_ANGLE)
+        layout.place_x_labels(og, labels, anchors, fr.bottom + layout.below_axis(), LABEL_ANGLE)
 
         style.legend_top_left(og, layout.EDGE_PAD)
         fig.save()

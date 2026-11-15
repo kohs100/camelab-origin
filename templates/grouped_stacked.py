@@ -31,7 +31,7 @@ N_SPACER = 2  # empty rows between the phases (hidden by the break)
 Y_TITLE = f"E2E Latency{style.NEWLINE}Breakdown"
 Y_FROM, Y_TO, Y_STEP = 0, 1.75, 1
 LAYER_LEFT, LAYER_W, RIGHT_PAD = 0.64, 2.49, 0.03
-LABEL_ANGLE, LABEL_GAP = 30, 0.02
+LABEL_ANGLE = 30
 LABEL_RIGHT = 0.4  # rotated labels end this many bars right of the cluster center
 NOTE_Y = 1.25  # height of the arrowed notes
 
@@ -58,6 +58,7 @@ def build(folder):
                           + [Col([v[k] for _, v in table], c[1]) for k, c in enumerate(COMPONENTS)])
         # "(2:6)" without the X column is read as X, Y, error...; always pass the X column.
         fig.plot(f"plotxy iy:={sheet}!(1,2:{1 + len(COMPONENTS)}) plot:={charts.PLOT_COLUMN} ogl:=[<new>];")
+        charts.set_group_line_widths(og, len(COMPONENTS))  # before group_bars(): regrouping resets increments
         names = [COMPONENTS[p - 1][1] for p in LEGEND_ORDER]
         # Keep the page as narrow as the plot: wrap the legend to the plot's width.
         legend_w, legend_h, _ = layout.fit_legend(og, layout.legend_plots(names, LEGEND_ORDER),
@@ -73,7 +74,7 @@ def build(folder):
         first_end = (1.5 + LABEL_RIGHT - 0.5) / (brk_from - 0.5) * LAYER_W / 2
         layer_left = max(LAYER_LEFT, layout.EDGE_PAD + label0_w - first_end)
         layout.fit_page(og, layer_left + LAYER_W + RIGHT_PAD, legend_w)
-        top, height = layout.frame_below_legend(legend_h, LABEL_GAP + label_h + layout.EDGE_PAD)
+        top, height = layout.frame_below_legend(legend_h, layout.below_axis() + label_h + layout.EDGE_PAD)
         fr = style.Frame(layer_left, top, LAYER_W, height, 0.5, n + 0.5, Y_FROM, Y_TO)
         x_axis = charts.cluster_x_axis(n, PER_CLUSTER)
         x_axis["X"].update({"BreakCount": 1, "BreakSize": 0, "Breaks": {"Break1": {
@@ -94,7 +95,7 @@ def build(folder):
             return fr.left + fr.width / 2 + (x - brk_to) / (n + 0.5 - brk_to) * fr.width / 2
 
         anchors = [page_in(r + (PER_CLUSTER + 1) / 2 + LABEL_RIGHT) for r in cluster_rows]
-        layout.place_x_labels(og, labels, anchors, fr.bottom + LABEL_GAP, LABEL_ANGLE)
+        layout.place_x_labels(og, labels, anchors, fr.bottom + layout.below_axis(), LABEL_ANGLE)
 
         # Phase split at the break, bold phase titles at the top of each half.
         layout.split_line(og, brk_from, Y_FROM, Y_TO)

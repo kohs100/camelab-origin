@@ -18,7 +18,13 @@ New rules from the user go into those docs (Korean, markdown tables), not into c
 - `originpro` requires Origin 2021+. The only package that works with Origin 2020 is **`originext==1.0.9`**, which has wheels for cp37/cp38 only, so the project pins **Python 3.8** (`.python-version`, `requires-python = ">=3.8,<3.9"`).
 - `uv sync` sets everything up; run code with `uv run python ...` (set `PYTHONPATH=src` if the package isn't installed).
 - `examples/*.opju` are figures the user built by hand in the GUI — the ground truth for how a chart type is set up. Before building a chart type for the first time, dump the closest example (see **Learning from examples**) instead of guessing.
-- **Graph theme `themes/Paper2.oth`** is the user's system theme (`Origin.ini`: `GraphNewGraph=Paper2 (User)`): 4 pt outward ticks, 16/18 pt fonts, dotted gray Y major grid, legend line spacing −9, gray/red/blue/green color increments. Call `style.apply_theme(og)` right after creating a graph so other machines get it too. It copies the file into Origin's User Files `Themes/Graph` (never overwriting) and runs `themeApply2g theme:="Paper2"`. Only the theme **name** works: `themeApply2g` with a file path, or `ApplyFormat` of the `.oth` tree, returns success and changes nothing. The theme doesn't set axis/tick widths, so keep setting those explicitly (the tick dicts do).
+- **Graph theme `themes/Paper2.oth`** is the user's system theme (`Origin.ini`: `GraphNewGraph=Paper2 (User)`): 4 pt outward ticks, 16/18 pt fonts, dotted gray Y major grid, legend line spacing −9, gray/red/blue/green color increments. `fig.plot` calls `style.apply_theme(og)` right after creating a graph so other machines get it too. It copies the file into Origin's User Files `Themes/Graph` (never overwriting) and runs `themeApply2g theme:="Paper2"`. Only the theme **name** works: `themeApply2g` with a file path, or `ApplyFormat` of the `.oth` tree, returns success and changes nothing.
+  - **Don't set again in code what the theme sets** (measured with `uv run python -m origin.theme_probe <dir>`; rerun it if the theme changes):
+    - Layer: every axis's ticks `Major/Minor` out, `Length 4`, `Color` black; tick label `Font.Size 16`; axis title `Font.Size 18`; grid colors/styles (Y major dotted light gray).
+    - Legend: `Font.Size 16`, `LineSpaceAuto 0`, `LineSpace −9`, all `Symbol.*` sizes, border black 1 pt, margins 0.
+    - **Not** set by the theme, so code keeps them: axis line and tick widths (1.5), tick/frame `Show`/`LineShow`, top/right ticks off, legend font face, everything in plot trees (fills, borders, increments) and text objects (font, size).
+  - **The theme only reaches what exists when it is applied.** A legend created later (e.g. on a `Heat_Map` graph, which starts without one) or a layer added later (`ogl:=<new>`) gets Origin's defaults: huge legend font, inward ticks, no grid. Create those first, then apply the theme: `fig.plot(..., theme=False)`, add layers / `legendupdate dest:=layer update:=reconstruct`, then `style.apply_theme(og)` (see `templates/heatmap_hatch.py`, `templates/panels.py`). A legend rebuilt with `legendupdate ... reconstruct` keeps its themed format.
+  - Pixel-check templates after touching theme-related code: on this PC new graphs already get Paper2, but late objects (above) still show the difference.
 
 ## Code layout: where things go
 
@@ -84,8 +90,8 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | `grouped_bar.py` | `data/toy_grouped_bar` | clusters from ONE column plot (`charts.per_point_bars`), per-point legend (`layout.legend_points`), measured layout (legend sets page width, labels set bottom margin), rotated or horizontal cluster labels, `y = 1` reference line. Real use: `data/08_waterfall/build.py` |
 | `grouped_stacked.py` | `data/toy_grouped_stacked` | stacked groups (`charts.group_bars(stack=True)`), legend in stack order wrapped to the plot width, axis break + page-inch mapping `page_in()` for objects on a broken axis, split line, phase titles, arrowed notes |
 | `timeline_line.py` | `data/toy_timeline_line` | line group settings via the layer tree (connect, width, color list), gray baseline series + bold name, X title as text object |
-| `panels.py` | `data/toy_panels` | linked panel layers, filled lines (ungrouped), hidden "0" on upper panels, boxed panel names, one Y title spanning panels |
-| `heatmap_hatch.py` | `data/04_proj_category` | heatmap with text row/col labels, palette, color scale + side title, per-cell hatching with floating columns, off-axis legend keys. The theme is applied like everywhere else; on this figure it changes no pixel (everything it sets is overridden explicitly) |
+| `panels.py` | `data/toy_panels` | linked panel layers (theme applied after all layers exist), filled lines (ungrouped), hidden "0" on upper panels, boxed panel names, one Y title spanning panels |
+| `heatmap_hatch.py` | `data/04_proj_category` | heatmap with text row/col labels, palette, color scale + side title, per-cell hatching with floating columns, off-axis legend keys. Theme applied after the legend is created (the `Heat_Map` graph has none at first) |
 
 ## Helper API (`src/origin/`)
 
@@ -97,14 +103,15 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | `Figure(folder, stem)` | Context manager: hang watchdog + hidden `Origin` (`fig.og`); `fig.dir`, `fig.path(name)` |
 | `fig.tsv(name=None)` | Rows of `<stem>.tsv` as dicts. `read_tsv(path)`, `unique(values)` (first-seen order) also exported |
 | `fig.table(sheet, [Col(values, name, designation, units=, comments=)], book=None)` | Write a worksheet; first call creates the book, later calls add sheets. String values → text column; ragged columns padded with NaN/"". Returns `"[Book]Sheet"` |
-| `fig.plot(command, theme=True)` | Run a plot command that makes a new graph page, apply the house theme, return/remember the page name |
+| `fig.plot(command, theme=True)` | Run a plot command that makes a new graph page, apply the house theme, return/remember the page name. `theme=False` when layers or a legend still have to be created; then call `style.apply_theme(og)` yourself |
 | `fig.save(graph=None, eps=False)` | PNG + gray PNG at 300 dpi of the page width, optional EPS, `.opju` |
 
 `layout` — legend, page, text, lines (positions in page inches, top from the page top; objects placed in page px, which also works on broken axes):
 
 | Name | Purpose |
 |---|---|
-| `EDGE_PAD` (0.01) / `LEGEND_GAP` (0.06) | Page margin / legend → frame gap |
+| `EDGE_PAD` (0.01) / `LEGEND_GAP` (0.06) / `LABEL_GAP` (0.015) | Page margin / legend → frame gap / axis line → X label ink |
+| `below_axis(gap=LABEL_GAP)` | Frame bottom → top of the X label text boxes so the ink sits `gap` below the axis line. Use it both for the bottom margin (`below_axis() + label_h + EDGE_PAD`) and for `place_x_labels(..., fr.bottom + below_axis(), ...)`. Built on `TEXT_INK_TOP` (0.088 in): a rotated 16 pt text box starts that far above its ink (measured at 20/30/45°; zero text margins don't change it). Placing the box top at the axis leaves ~0.1 in of visible gap |
 | `legend_points(names, plot=1)` / `legend_plots(names, plots=None)` | Entry strings `\l(1)A \l(1,2)B …` / `\l(p)name` |
 | `fit_legend(og, entries, max_w=None)` → `(w, h, split)` | Fewest lines that fit `max_w` (default 7 in − margins), order kept, narrowest among equal line counts. Pass `max_w` = plot width to keep a narrow page |
 | `legend_text(entries, split)` | Explicit line split |
@@ -124,6 +131,7 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | `HATCH_*`, `HATCHES` | Dense patterns: slash, backslash, cross, horizontal, vertical, grid (`HATCH_NONE` for the reference category) |
 | `LINE_SOLID/DASH/SHORT_DOT`, `CONNECT_STRAIGHT/STEP`, `TRANSPARENT`, `PLOT_*` type IDs | Codes |
 | `per_point_bars(colors, patterns, per_cluster)` | Plot format: one column plot as clusters with per-point color/pattern lists |
+| `set_group_line_widths(og, n_plots, border=1, hatch=1)` | Bar border / hatch widths of a grouped column plot (ungroup → set → regroup). Call before `group_bars` |
 | `group_bars(colors, patterns, per_cluster, stack=False)` | Layer format: grouped (optionally stacked) columns via group increment lists |
 | `bar_gaps(per_cluster)` | Style-guide gaps (20/15 %, or 0/10 % from 9 bars per cluster) |
 | `cluster_x_axis(n_rows, per_cluster)` | X axis: rows at 1..n, major ticks on cluster boundaries, labels off |
@@ -150,7 +158,7 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | `load_oc(path)` | Compile an Origin C file (handled automatically for `oc/format_utils.c`) |
 | `save_project(path)` / `export_graph(page, path, width_px=)` | `.opju` via COM `Save` / image via `expGraph` |
 
-`rgb(r, g, b)` → Origin color int. `style.py`: style constants and palette (`GRAY`, `RED`, `BLUE`, `GREEN`, light tints, `WHITE`, `BLACK`), `apply_theme`, `set_page_size`, `style_legend`, `build_legend(og, text) -> (w_in, h_in)`, `legend_top_left(og, pad_in)`, `add_text(og, name, text, size, rotate, bold, center, line_space, color)`, `Frame` (layer box in page inches + axis ranges → `ax_x/ax_y/dy`, `layer_dimension()`), `font_index`, tick dicts (`AXIS_WITH_TICKS`, `RANGE_AXIS_WITH_TICKS`, `FRAME_NO_TICKS`), `NEWLINE`, `ALIGN_CENTER`. `palette.py`: write `.pal` files (e.g. matplotlib Blues) for `palApply`. `inspect.py`: dump existing projects (above).
+`rgb(r, g, b)` → Origin color int. `style.py`: style constants and palette (`GRAY`, `RED`, `BLUE`, `GREEN`, light tints, `WHITE`, `BLACK`), `apply_theme`, `set_page_size`, `style_legend`, `build_legend(og, text) -> (w_in, h_in)`, `legend_top_left(og, pad_in)`, `add_text(og, name, text, size, rotate, bold, center, line_space, color)`, `Frame` (layer box in page inches + axis ranges → `ax_x/ax_y/dy`, `layer_dimension()`), `font_index`, tick dicts (`AXIS_WITH_TICKS`, `RANGE_AXIS_WITH_TICKS`, `FRAME_NO_TICKS`), `NEWLINE`, `ALIGN_CENTER`. `palette.py`: write `.pal` files (e.g. matplotlib Blues) for `palApply`. `inspect.py`: dump existing projects (above). `theme_probe.py`: list what the theme sets (see Environment).
 
 Format-tree dicts accept **lists of ints** for blob nodes (color/pattern increment lists such as `FillColorListValues`, `Increment.BackgroundColor`, `PatternValues`); they are written as base64 int32 arrays like GetFormat stores them.
 
@@ -173,7 +181,7 @@ Known nodes:
 | Tick labels | `Axes.X.Labels.BottomLabels` → `{Show,Type,DatasetName,Angle,XOffset,YOffset}`; `Axes.Y.Labels.LeftLabels` | heatmap text labels: `Type 1`, `DatasetName "VM1.sub(x)"` |
 | Axis titles | `Axes.*.Titles.LeftTitle/BottomTitle.{Show,Text}` | |
 | Page | `Dimension.{Units 0 = inch, KeepRatio 0, Width, Height}`, `Legends.SymbolWidth` | |
-| Legend object | `Font.{Face,Size}`, `LineSpaceAuto`, `LineSpace`, `Symbol.{LineSymbolGap,Size,BlockWidth,BlockHeight,LineThickness,LegendSymbolWidth,FontSize}`, `Background.Border.{Color,Width}`, `Background.Dimension.{Left,Top,Right,Bottom}` (margins) | **% values are negative** (`BlockWidth -80`); positive ones are ignored |
+| Legend object (size, spacing, symbols, border, margins come from the theme) | `Font.{Face,Size}`, `LineSpaceAuto`, `LineSpace`, `Symbol.{LineSymbolGap,Size,BlockWidth,BlockHeight,LineThickness,LegendSymbolWidth,FontSize}`, `Background.Border.{Color,Width}`, `Background.Dimension.{Left,Top,Right,Bottom}` (margins) | **% values are negative** (`BlockWidth -80`); positive ones are ignored |
 | Color scale `Spectrum1` | `Extends.LabelsDisplayAuto`, `Layout.Thickness` (bar width), `DimAxes.DimAxis2.NewAxes.NewAxis1.{Line,Ticks.MajorTicks.Length,Labels.MajorLabels.{NumericFormat,CustomFormat,Font,YOffset},Title.Show}` | |
 | Text object | `Alignment.Horizontal` (1 = center lines), `LineSpaceAuto`, `LineSpace`, `Color`, `Background.{Border.{Color,Width},Fill.Color,Dimension.{Left,Top,Right,Bottom}}` (boxed label: border 1, white fill, margins 0) | |
 | Line / arrow object (`draw -n Name -l {x1,y1,x2,y2}`, axis units) | `Style` (0 solid, 5 dash, 6 short dot), `Width`, `Color`, `Arrow.End.Style` (1 = arrow head) | |
@@ -205,7 +213,7 @@ Row *i* of the sheet sits at y = i (first row at the bottom; don't reverse Y —
 - Each floating column is a **grouped pair of data plots** (bottom, top); format the first of the pair. Group color increments override per-member formats.
 - Bar width = (Xmax − Xmin) / (rows − 1), **counting empty rows**. Pad each X column with off-axis rows (NaN y) so this is exactly 1.
 
-**Legend for grouped plots**: their legend symbols follow the group increments, not their own formats. Add one ungrouped column plot per entry with a single off-axis point and reference those (`\l(n)`, 1-based LT plot numbers). Set the text explicitly: `legend.text$ = "\l(8)Normal \l(9)Bimodal"` (entries on one line; `%(CRLF)` for line breaks — `\n` is not interpreted). Then `style.style_legend(og)`.
+**Legend for grouped plots**: their legend symbols follow the group increments, not their own formats. Add one ungrouped column plot per entry with a single off-axis point and reference those (`\l(n)`, 1-based LT plot numbers). Set the text explicitly: `legend.text$ = "\l(8)Normal \l(9)Bimodal"` (entries on one line; `%(CRLF)` for line breaks — `\n` is not interpreted). Then `style.style_legend(og)` (font face only; the rest comes from the theme).
 
 **Placing graph objects**:
 - `obj.x/.y` = center, `obj.dx/.dy` = size, in **axis units** (dy negative on a reversed axis).
@@ -227,11 +235,11 @@ Row *i* of the sheet sits at y = i (first row at the bottom; don't reverse Y —
 
 **Grouped bars from one plot**: rows in cluster order, a label-designated (`L`) or text X column, `plotxy iy:=[B]S!C plot:=203`; plot format `Subset {Size: k, Gap: 15}`, `Spacing.Gap 20`, per-point lists (see table); X axis `Value = k`, `FirstTickPosition 0.5`, minor ticks off → major ticks on cluster boundaries; tick labels off and one rotated text object per cluster. Legend `\l(1)A \l(1,2)B \l(1,3)C` (plot 1, points 1..k).
 
-**Grouped / stacked columns** (several Y columns): `plotxy iy:=[B]S!(1,2:6) plot:=203` (always include the X column — `(2:6)` alone is read as X, Y, error columns). Their group settings go through the **layer** tree: `Groups.Group1.Increment.{BackgroundColor, BorderColor, PatternStyle}` lists, `Groups.Group1.{Spacing.Gap, Subset.{Size,Gap}, Pattern.Border.Width}`; `Stack.Offset 1` stacks. Set `BorderColor` too or borders follow the default increment colors.
+**Grouped / stacked columns** (several Y columns): `plotxy iy:=[B]S!(1,2:6) plot:=203` (always include the X column — `(2:6)` alone is read as X, Y, error columns). Their group settings go through the **layer** tree: `Groups.Group1.Increment.{BackgroundColor, BorderColor, PatternStyle}` lists, `Groups.Group1.{Spacing.Gap, Subset.{Size,Gap}}`; `Stack.Offset 1` stacks. Set `BorderColor` too or borders follow the default increment colors. **Border and hatch line widths can't be set that way**: `Groups.Group1.Pattern.{Border.Width, Fill.Pattern.Width}` stay at 0.5 whatever ApplyFormat gets (group, members, `Columns.ColumnN`). Ungroup (`layer -gu`), set each plot, regroup (`layer -g`) → stored as 1; regrouping resets the increments, so do it first: `charts.set_group_line_widths(og, n)` then `charts.group_bars(...)`. Check widths by pixels (1 pt = 4 px at 300 dpi), not by eye.
 
 **Filled lines / anything a group can't increment**: a `plotxy` line group only increments line color (`Increment.Nester [0]`); a fill-color list is stored but ignored and Nester can't be changed. Ungroup (`layer -gu`) and format each plot (`Line.{Color,LineFillArea 1}`, `Patterns.Above.Fill.FillColor`).
 
-**Panels sharing X** (`templates/panels.py`): first `plotxy ... ogl:=[<new>]`, further ones `ogl:=<new>` (adds a layer to the active graph). Layer 1 gets an inch `Dimension`; layer i ≥ 2 gets `Link {LinkTo 1, XAxisLink 1}` + `Dimension {Units 6, Left 0, Top 100·(i−1), Width 100, Height 100}`. Added layers come with their own legend (`label -r legend`) and other default fonts (set label/title font sizes explicitly). Hide upper panels' "0" label with a special tick (table). One text-object Y title centered on the stack; X title as a text object under the bottom panel.
+**Panels sharing X** (`templates/panels.py`): first `plotxy ... ogl:=[<new>]`, further ones `ogl:=<new>` (adds a layer to the active graph). Layer 1 gets an inch `Dimension`; layer i ≥ 2 gets `Link {LinkTo 1, XAxisLink 1}` + `Dimension {Units 6, Left 0, Top 100·(i−1), Width 100, Height 100}`. Added layers come with their own legend (`label -r legend`) and miss the theme unless it is applied after they exist (`fig.plot(..., theme=False)`, add layers, `style.apply_theme(og)`). Hide upper panels' "0" label with a special tick (table). One text-object Y title centered on the stack; X title as a text object under the bottom panel.
 
 **Range-labelled axes** (heatmap rows/cols): `RANGE_AXIS_WITH_TICKS` (major off, minor out, length ×2) + `Scale.MinorTicksCount 1` → ticks on cell boundaries.
 

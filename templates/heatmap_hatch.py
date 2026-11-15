@@ -97,14 +97,18 @@ def build(folder):
         ks = fig.table("LegendKeys", [Col([-10], "Off-axis X", "X")] + [Col([1], name) for name in CATEGORIES])
 
         # --- heatmap + hatch overlay + legend keys on one layer -----------------------------
+        # The Heat_Map graph has no legend, and one created later doesn't get the theme's
+        # legend style. So: plots first, then the legend, then the theme.
         graph = fig.plot(f"plotvm irng:={sh}!B:E format:=xacross rowpos:=label label:=L colpos:=xcol "
-                         f"type:=105 ogl:=<new template:=Heat_Map>;")
+                         f"type:=105 ogl:=<new template:=Heat_Map>;", theme=False)
         og.lt(f'palApply fname:="{pal}" scope:=active;')
         for k in range(len(CATEGORIES)):
             og.lt(f"plotxy iy:={hs}!({3 * k + 1},{3 * k + 2}:{3 * k + 3}) plot:={charts.PLOT_FLOAT_COLUMN} ogl:=[{graph}]1!;")
         for k in range(len(CATEGORIES)):
             og.lt(f"plotxy iy:={ks}!(1,{k + 2}) plot:={charts.PLOT_COLUMN} ogl:=[{graph}]1!;")
         og.activate(graph)
+        og.lt("legendupdate dest:=layer update:=reconstruct;")
+        style.apply_theme(og)
         # Each floating column is a grouped (bottom, top) pair of data plots: 1-2, 3-4, 5-6
         # (0-based); the legend keys follow.
         for k, pattern in enumerate(CATEGORIES.values()):
@@ -155,8 +159,8 @@ def build(folder):
             },
         })
         og.lt(f"layer.factor = 1; "
-              f"layer.x.label.font = {face}; layer.x.label.pt = {style.TICK_LABEL_PT}; "
-              f"layer.y.label.font = {face}; layer.y.label.pt = {style.TICK_LABEL_PT};")
+              f"layer.x.label.font = {face}; "
+              f"layer.y.label.font = {face};")
         layout.y_title(og, Y_TITLE, fr.middle)
 
         # Color scale: labels use the custom format only once automatic display is off; its

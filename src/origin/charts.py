@@ -53,6 +53,21 @@ def per_point_bars(colors: Sequence[int], patterns: Sequence[int], per_cluster: 
     }
 
 
+def set_group_line_widths(og, n_plots: int, border: float = 1,
+                          hatch: float = style.HATCH_LINE_WIDTH) -> None:
+    """Bar border and hatch line widths of a grouped column plot (all plots of the active layer).
+
+    Groups.Group1.Pattern.{Border.Width, Fill.Pattern.Width} can't be set by ApplyFormat (nor on
+    the members); a plotxy group starts at 0.5 for both. Ungrouping, setting each plot, and
+    regrouping stores them on the group. Regrouping resets the group increments, so call this
+    BEFORE applying group_bars()."""
+    og.lt("layer -gu;")
+    for i in range(n_plots):
+        og.apply_plot_format({"Pattern": {"Border": {"Width": border},
+                                          "Fill": {"Pattern": {"Width": hatch}}}}, plot=i)
+    og.lt("layer -g; doc -uw;")
+
+
 def group_bars(colors: Sequence[int], patterns: Sequence[int], per_cluster: int,
                stack: bool = False, gap: Optional[int] = None) -> dict:
     """Layer format: a grouped column plot (several Y columns from one plotxy) with per-member
@@ -65,7 +80,6 @@ def group_bars(colors: Sequence[int], patterns: Sequence[int], per_cluster: int,
     fmt = {"Groups": {"Group1": {
         "Increment": {"BackgroundColor": list(colors), "BorderColor": [style.BLACK] * len(colors),
                       "PatternStyle": list(patterns)},
-        "Pattern": {"Border": {"Width": 1}, "Fill": {"Pattern": {"Width": style.HATCH_LINE_WIDTH}}},
         **gaps,
     }}}
     if stack:

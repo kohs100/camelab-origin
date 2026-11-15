@@ -55,23 +55,24 @@ def main():
     _write("toy_timeline_line", "timeline.tsv", rows)
 
     # panels: 3 variants x utilization of 3 engines over time (us)
+    # Levels and phase times read off examples/example_stacked_timeline_filled.png: overhead drops
+    # to 0 between its two parts (~88-100 us), and every phase edge ramps over a few us.
     rows = ["t_us\tvariant\ttc\tcuda\toverhead"]
-    for name, phases in (("Split", [(0, 250, "overhead"), (250, 540, "cuda"), (540, 830, "tc")]),
-                         ("Coex", [(0, 250, "overhead"), (250, 540, "both")]),
-                         ("LooMM", [(0, 280, "both")])):
-        for t in range(0, 900, 2):
+    ramp = 6  # us
+    variants = (  # (engine, start, end, level, noise)
+        ("Split", [("overhead", 0, 88, 56, 1.5), ("overhead", 100, 250, 77, 1.5),
+                   ("cuda", 250, 545, 23, 1), ("tc", 545, 830, 89, 4)]),
+        ("Coex", [("overhead", 0, 88, 56, 1.5), ("overhead", 100, 250, 76, 1.5),
+                  ("tc", 250, 545, 88, 4), ("cuda", 250, 545, 24, 1)]),
+        ("LooMM", [("tc", 0, 285, 89, 4), ("cuda", 0, 285, 39, 1.5)]),
+    )
+    for name, segments in variants:
+        for t in range(0, 900, 4):
             u = {"tc": 0.0, "cuda": 0.0, "overhead": 0.0}
-            for a, b, k in phases:
-                if a <= t < b:
-                    if k == "both":
-                        u["tc"] = 85 + random.uniform(-4, 4)
-                        u["cuda"] = 37 + random.uniform(-2, 2)
-                    elif k == "overhead":
-                        u["overhead"] = (57 if t < 90 else 76) + random.uniform(-2, 2)
-                    elif k == "cuda":
-                        u["cuda"] = 26 + random.uniform(-1, 1)
-                    else:
-                        u["tc"] = 85 + random.uniform(-4, 4)
+            for engine, a, b, level, noise in segments:
+                if a <= t <= b:
+                    edge = min(1.0, (t - a) / ramp if a else 1.0, (b - t) / ramp)
+                    u[engine] = max(0.0, edge * (level + random.uniform(-noise, noise)))
             rows.append(f"{t}\t{name}\t{u['tc']:.2f}\t{u['cuda']:.2f}\t{u['overhead']:.2f}")
     _write("toy_panels", "utilization.tsv", rows)
 
