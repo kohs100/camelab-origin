@@ -1,7 +1,7 @@
 [project]
 name = "origin"
 version = "0.1.0"
-description = "Add your description here"
+description = "CAMELab paper figure design skill and Origin 2020 automation"
 readme = "README.md"
 authors = [
     { name = "HSKO", email = "kohs100@kaist.ac.kr" }

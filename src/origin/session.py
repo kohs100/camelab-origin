@@ -39,6 +39,11 @@ def rgb(r: int, g: int, b: int) -> int:
     return 0x01000000 | (b << 16) | (g << 8) | r
 
 
+# EPS export font handling (expGraph tr2.EPS.Fonts.Embed). Outline = Origin's default, which
+# writes Type 3 fonts; a venue has rejected those before, so Built-In is our default.
+EPS_FONTS_SUBSTITUTION, EPS_FONTS_BUILTIN, EPS_FONTS_OUTLINE = 0, 1, 2
+
+
 class OriginError(RuntimeError):
     pass
 
@@ -221,20 +226,29 @@ class Origin:
             raise OriginError(f"Save failed: {path}")
         return path
 
-    def export_graph(self, page: str, path: str, width_px: Optional[int] = None, gray: bool = True) -> str:
+    def export_graph(self, page: str, path: str, width_px: Optional[int] = None, gray: bool = True,
+                     eps_fonts: int = EPS_FONTS_BUILTIN) -> str:
         """Export graph page `page` to an image; format follows the file extension.
 
         Resolution follows Origin's Tools > Options; pass width_px to fix the raster width.
         A PNG export also writes `<stem>_gray.png` (style rule: check the figure in grayscale).
+        EPS text uses `eps_fonts` (default Built-In: fonts referenced by name, no Type 3 fonts,
+        which some venues reject; the converting side must have the font, e.g. Arial).
         """
         path = _lt_path(path)
         folder, fname = os.path.split(path)
         stem, ext = os.path.splitext(fname)
         os.makedirs(folder, exist_ok=True)
-        size = f" tr1.width:={width_px} tr1.unit:=2" if width_px else ""
+        opts = f" tr1.width:={width_px} tr1.unit:=2" if width_px else ""
+        target = f" pages:={page}"
+        if ext.lower() == ".eps":
+            # expGraph type:=eps fails with pages:=, so export the active page instead.
+            self.lt(f"win -a {page};")
+            target = ""
+            opts += f" tr2.EPS.Fonts.Embed:={eps_fonts}"
         self.lt(
-            f'expGraph type:={ext[1:]} pages:={page} path:="{folder}" filename:="{stem}" '
-            f"overwrite:=replace{size};"
+            f'expGraph type:={ext[1:]}{target} path:="{folder}" filename:="{stem}" '
+            f"overwrite:=replace{opts};"
         )
         if gray and ext.lower() == ".png":
             self.export_gray_png(page, f"{folder}/{stem}_gray.png", width_px)

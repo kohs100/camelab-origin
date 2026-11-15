@@ -177,6 +177,11 @@ Row *i* of the sheet sits at y = i (first row at the bottom; don't reverse Y —
 - `run.loadOC` needs a **backslash** path and returns `8` while a fresh Origin is still initializing (retry; `load_oc` does). `0` = OK, `1` file not found, `2`/`3` compile/link error (messages are not retrievable via COM).
 - LabTalk `save "path"` fails over COM → use `app.Save(path)` (`save_project`).
 - `expGraph`: only `tr1.width:=<px> tr1.unit:=2` works for size; DPI comes from Tools > Options (300). `tr2.res` etc. are invalid.
+- EPS: **house default is Built-In fonts** (a venue's Type 3 font ban has caught the user's figures before); `og.export_graph(page, "x.eps")` does this (`eps_fonts=EPS_FONTS_BUILTIN`), and also handles the next point. `expGraph type:=eps` **fails when `pages:=` is given** — `win -a <page>` first and omit it. Font options: `tr2.EPS.Fonts.Embed:=0|1|2` (Substitution / Built-In / Outline, default 2), `tr2.EPS.Fonts.FontType`, `tr2.EPS.Fonts.TrueType`, `tr2.EPS.PostScript.PSLevel`. Tested with Arial:
+  - **Outline (2):** each font is embedded as a Type 3 font whose glyphs are path procedures. The file is self-contained and looks identical everywhere, and the text stays extractable. Some venues' PDF checkers reject Type 3 fonts.
+  - **Built-In (1):** nothing is embedded; the file only calls `/Arial selectfont` (`%%DocumentNeededFonts: Arial`), and the viewer or converter must supply the font. Ghostscript didn't find Arial and substituted its own font, so the text renders narrower than in Origin.
+  - **Substitution (0):** maps fonts through `[FontTable]` in `Origin2020/oeps.ini`, which is empty (`;Arial=Helvetica` is commented out). Every unmapped font falls back to outlines, so the output is identical to Outline.
+  - **Adobe Type (1/3/42):** changed nothing in any mode, including with PSLevel 3 + TrueType. Per `oeps.ini`, type 42 needs level 3 + TrueType, and the setting applies only to fonts that are downloaded, which never happens here.
 - `get_str` wraps the expression in quotes; `$(...)`/`%H` substitution works inside.
 - `doc -e P {...}` string concatenation is fragile; enumerate pages with `[gp.GetName() for gp in og.app.GraphPages]`.
 - Python can't read TreeNode names from OriginExt (`GetTheme` trees) — use the Origin C XML dump instead.

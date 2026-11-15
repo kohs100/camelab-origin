@@ -120,6 +120,16 @@ Origin 2020으로 만드는 그림에 공통으로 적용하는 수치 서식입
 | 색 | 검정 |
 | 내부 마진 | 모두 0 |
 
+## 내보내기 (EPS)
+
+| 항목 | 값 |
+|---|---|
+| Fonts | **Use Built-In Fonts** (Origin 기본값 Outline이 아님) |
+
+- Origin 기본값인 Outline은 글자를 Type 3 폰트로 넣는데, Type 3 폰트 금지 규정에 걸린 적이 있습니다.
+- Built-In은 폰트를 넣지 않고 이름(Arial)으로만 참조합니다. 그래서 EPS를 PDF로 바꾸는 쪽(LaTeX, Ghostscript 등)에 Arial이 없으면 다른 글꼴로 대체됩니다. 최종 PDF에서 글꼴이 Arial로 들어갔는지 확인합니다.
+- 코드에서는 `export_graph`가 EPS를 기본으로 Built-In으로 내보냅니다(`eps_fonts`).
+
 ## 자동화 메모
 
 - 범례 서식 트리의 % 값은 음수로 저장됩니다(`Symbol.BlockWidth = -80`, `LegendSymbolWidth = -50` 등). 양수를 넣으면 무시됩니다. 참고: `examples/example_grouped_bar.opju`.
