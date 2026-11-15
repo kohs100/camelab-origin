@@ -1,0 +1,4 @@
+# Origin files: store byte-for-byte (no line-ending conversion)
+*.oth binary
+*.opju binary
+*.oc binary

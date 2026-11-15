@@ -1,0 +1,309 @@
+<?xml version="1.0"?>
+<OriginStorage atp="1" OThemeVersion="2" Element="0" Element2="0" Objects="-1543045104" Objects2="0" Properies="-17692028" Properies2="0" Count="150" Comment="">
+  <e NodeID="1">
+    <e NodeID="4">
+      <e NodeID="6">
+        <e NodeID="7">-4</e>
+        <e NodeID="8">-4</e>
+        <e NodeID="2449">0</e>
+        <e NodeID="2450">0</e>
+        <e NodeID="2454">1</e>
+      </e>
+      <e NodeID="10">
+        <e NodeID="11">0</e>
+        <e NodeID="12">7</e><!-- canvas width -->
+        <e NodeID="13">2.2999999999999998</e><!-- canvas height -->
+        <e NodeID="2345">0</e>
+        <e NodeID="1102">1</e>
+        <e NodeID="1650">1</e>
+      </e>
+      <e NodeID="1073741844">
+        <e NodeID="268435477">
+          <e NodeID="23">
+            <e NodeID="526">
+              <e NodeID="527">16.600000000000001</e>
+              <e NodeID="528">10</e>
+              <e NodeID="529">12.4</e>
+              <e NodeID="530">15.199999999999999</e>
+            </e>
+            <e NodeID="531">
+              <e NodeID="532">-4</e>
+              <e NodeID="533">0</e>
+            </e>
+            <e NodeID="535">
+              <e NodeID="536">-4</e>
+            </e>
+            <e NodeID="24">-4</e>
+            <e NodeID="1159">0</e>
+            <e NodeID="2451">0</e>
+          </e>
+          <e NodeID="26"><!-- graph dimension -->
+            <e NodeID="27">1</e>
+            <e NodeID="28">0.90000000000000002</e><!-- left -->
+            <e NodeID="29">0.050000000000000003</e><!-- top -->
+            <e NodeID="30">6.0499999999999998</e><!-- width -->
+            <e NodeID="31">1.8</e><!-- height -->
+            <e NodeID="1751">0</e>
+            <e NodeID="1939">1</e>
+            <e NodeID="1737">0</e>
+          </e>
+          <e NodeID="32">
+            <e NodeID="1094">0</e>
+            <e NodeID="33">1</e>
+            <e NodeID="34">1</e>
+            <e NodeID="35">1</e>
+            <e NodeID="36">1</e>
+            <e NodeID="37">0</e>
+            <e NodeID="621">1</e>
+            <e NodeID="622">1</e>
+            <e NodeID="1164">1</e>
+            <e NodeID="1165">0</e>
+            <e NodeID="1166">0</e>
+            <e NodeID="1168">0</e>
+            <e NodeID="1169">0</e>
+            <e NodeID="2321">0</e>
+          </e>
+          <e NodeID="1073741862">
+            <e NodeID="536936487">
+              <e NodeID="1073741878">
+                <e NodeID="554762295">
+                  <e NodeID="56">1</e>
+                </e>
+                <e NodeID="554827831">
+                  <e NodeID="56">0</e>
+                </e>
+              </e>
+              <e NodeID="1073741887">
+                <e NodeID="554762304">
+                  <e NodeID="67">1</e>
+                  <e NodeID="68">0.29999999999999999</e>
+                  <e NodeID="1682">0</e>
+                </e>
+                <e NodeID="554827840">
+                  <e NodeID="67">0</e>
+                  <e NodeID="68">0.5</e>
+                </e>
+                <e NodeID="268435520">
+                  <e NodeID="65">0</e>
+                </e>
+              </e>
+              <e NodeID="1073741893">
+                <e NodeID="554762310">
+                  <e NodeID="71">1</e>
+                </e>
+                <e NodeID="554827846">
+                  <e NodeID="71">0</e>
+                </e>
+              </e>
+              <e NodeID="1073741906">
+                <e NodeID="554762323">
+                  <e NodeID="612">
+                    <e NodeID="2102">0</e>
+                  </e>
+                  <e NodeID="119">
+                    <e NodeID="121">18</e><!-- title font size -->
+                  </e>
+                  <e NodeID="545">
+                    <e NodeID="546">
+                      <e NodeID="547">0</e>
+                      <e NodeID="548">0</e>
+                      <e NodeID="549">0</e>
+                      <e NodeID="550">0</e>
+                    </e>
+                  </e>
+                  <e NodeID="116">1</e>
+                  <e NodeID="1651">0</e>
+                </e>
+                <e NodeID="554827859">
+                  <e NodeID="612">
+                    <e NodeID="2102">1</e>
+                  </e>
+                  <e NodeID="119">
+                    <e NodeID="121">22</e>
+                  </e>
+                  <e NodeID="545">
+                    <e NodeID="546">
+                      <e NodeID="547">12.4</e>
+                      <e NodeID="548">12.4</e>
+                      <e NodeID="549">12.4</e>
+                      <e NodeID="550">12.4</e>
+                    </e>
+                  </e>
+                  <e NodeID="116">0</e>
+                  <e NodeID="1651">1</e>
+                </e>
+                <e NodeID="268435539">
+                  <e NodeID="127">0</e>
+                  <e NodeID="619"><![CDATA[%(?X)]]></e>
+                </e>
+              </e>
+            </e>
+            <e NodeID="537002023">
+              <e NodeID="1073741878">
+                <e NodeID="555810871">
+                  <e NodeID="56">1</e>
+                </e>
+                <e NodeID="555876407">
+                  <e NodeID="56">0</e>
+                </e>
+              </e>
+              <e NodeID="1073741887">
+                <e NodeID="555810880">
+                  <e NodeID="65">0</e>
+                  <e NodeID="67">1</e>
+                  <e NodeID="68">0.29999999999999999</e>
+                  <e NodeID="1682">0</e>
+                </e>
+                <e NodeID="555876416">
+                  <e NodeID="65">1</e>
+                  <e NodeID="67">2</e>
+                  <e NodeID="68">0.5</e>
+                </e>
+              </e>
+              <e NodeID="1073741893">
+                <e NodeID="555810886">
+                  <e NodeID="71">1</e>
+                </e>
+                <e NodeID="555876422">
+                  <e NodeID="71">0</e>
+                </e>
+              </e>
+              <e NodeID="1073741906">
+                <e NodeID="555810899">
+                  <e NodeID="612">
+                    <e NodeID="2102">0</e>
+                  </e>
+                  <e NodeID="119">
+                    <e NodeID="121">18</e><!-- title font size -->
+                  </e>
+                  <e NodeID="545">
+                    <e NodeID="546">
+                      <e NodeID="547">0</e>
+                      <e NodeID="548">0</e>
+                      <e NodeID="549">0</e>
+                      <e NodeID="550">0</e>
+                    </e>
+                  </e>
+                  <e NodeID="116">1</e>
+                  <e NodeID="1651">0</e>
+                </e>
+                <e NodeID="555876435">
+                  <e NodeID="612">
+                    <e NodeID="2102">1</e>
+                  </e>
+                  <e NodeID="119">
+                    <e NodeID="121">22</e>
+                  </e>
+                  <e NodeID="545">
+                    <e NodeID="546">
+                      <e NodeID="547">12.4</e>
+                      <e NodeID="548">12.4</e>
+                      <e NodeID="549">12.4</e>
+                      <e NodeID="550">12.4</e>
+                    </e>
+                  </e>
+                  <e NodeID="116">0</e>
+                  <e NodeID="1651">1</e>
+                </e>
+                <e NodeID="268435539">
+                  <e NodeID="127">90</e>
+                  <e NodeID="619"><![CDATA[%(?Y)]]></e>
+                </e>
+              </e>
+            </e>
+            <e NodeID="268435495">
+              <e NodeID="51">
+                <e NodeID="53">0</e>
+                <e NodeID="52">1</e>
+              </e>
+              <e NodeID="1073741878">
+                <e NodeID="268435511">
+                  <e NodeID="2251">
+                    <e NodeID="2252">
+                      <e NodeID="2253">0</e>
+                      <e NodeID="2254">10</e>
+                      <e NodeID="2255">10</e>
+                      <e NodeID="2338">0</e>
+                    </e>
+                    <e NodeID="2256">
+                      <e NodeID="2257">0</e>
+                      <e NodeID="2258">10</e>
+                      <e NodeID="2259">10</e>
+                      <e NodeID="2339">0</e>
+                    </e>
+                  </e>
+                  <e NodeID="1813">1</e>
+                  <e NodeID="59">0</e>
+                  <e NodeID="62">4</e>
+                  <e NodeID="1541">-1.23456789e-300</e>
+                  <e NodeID="57">2</e>
+                  <e NodeID="58">2</e>
+                  <e NodeID="1809">-9</e>
+                  <e NodeID="1810">-9</e>
+                  <e NodeID="1811">-1.23456789e-300</e>
+                  <e NodeID="1812">-1.23456789e-300</e>
+                </e>
+              </e>
+              <e NodeID="1073741887">
+                <e NodeID="268435520">
+                  <e NodeID="66">18</e><!-- grid color -->
+                </e>
+              </e>
+              <e NodeID="1073741893">
+                <e NodeID="268435526">
+                  <e NodeID="76">
+                    <e NodeID="78">16</e><!-- axis font size -->
+                    <e NodeID="2218">0</e>
+                  </e>
+                  <e NodeID="72">-9</e>
+                  <e NodeID="1752">-4</e>
+                </e>
+              </e>
+            </e>
+          </e>
+          <e NodeID="129">
+            <e NodeID="125">
+              <e NodeID="845">0</e>
+              <e NodeID="844">0</e>
+            </e>
+            <e NodeID="119">
+              <e NodeID="2560">0</e>
+              <e NodeID="121">16</e><!-- legend font size -->
+            </e>
+            <e NodeID="545">
+              <e NodeID="546">
+                <e NodeID="547">0</e>
+                <e NodeID="548">0</e>
+                <e NodeID="549">0</e>
+                <e NodeID="550">0</e>
+              </e>
+              <e NodeID="551">
+                <e NodeID="552">0</e>
+                <e NodeID="553">1</e>
+              </e>
+              <e NodeID="555">
+                <e NodeID="556">17</e>
+              </e>
+            </e>
+            <e NodeID="2263"><!-- symbol size -->
+              <e NodeID="2264">0</e>
+              <e NodeID="2265">30</e>
+              <e NodeID="2266">-100</e>
+              <e NodeID="2274">-100</e>
+              <e NodeID="2314">-80</e>
+              <e NodeID="2315">-80</e>
+              <e NodeID="2422">-50</e>
+              <e NodeID="2471">-100</e>
+            </e>
+            <e NodeID="116">1</e>
+            <e NodeID="117">0</e>
+            <e NodeID="127">0</e>
+            <e NodeID="1921">0</e>
+            <e NodeID="1922">-9</e><!-- line spacing -->
+            <e NodeID="2503">0</e>
+          </e>
+        </e>
+      </e>
+    </e>
+  </e>
+</OriginStorage>

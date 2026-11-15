@@ -1,0 +1,23 @@
+version = 1
+revision = 5
+requires-python = "==3.8.*"
+
+[[package]]
+name = "origin"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "originext" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "originext", specifier = "==1.0.9" }]
+
+[[package]]
+name = "originext"
+version = "1.0.9"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5a/15/892981c7fbea793adfa3faef8a221fe8fb77e0a17aa0a5360e9ca018abc0/OriginExt-1.0.9-cp38-none-win32.whl", hash = "sha256:7ea97191d859ac16c8de0085328925a34f59ce1b3c6e037368a02533c23b0413", size = 255113, upload-time = "2020-07-29T08:57:05.355Z" },
+    { url = "https://files.pythonhosted.org/packages/81/fd/6e4aa8aaa038495c8c969643080f63352df7c1854194ab1c38e23c03cad8/OriginExt-1.0.9-cp38-none-win_amd64.whl", hash = "sha256:7750a9be536716a3c0ae2b7b8c4add367d22f6fb250209cb01f83f9704810d12", size = 344573, upload-time = "2020-07-29T08:57:08.45Z" },
+]
