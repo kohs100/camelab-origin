@@ -1,6 +1,6 @@
 ---
 name: origin-figures
-description: Build Origin 2020 (.opju) figures from the data under data/ by driving Origin from Python (OriginExt 1.0.9 + Origin C format trees). Use when asked to make, reproduce, restyle or fix an Origin graph/opju in this repo, or when touching src/origin/.
+description: Build Origin 2020 (.opju) figures from the data under data/ by driving Origin from Python (OriginExt 1.0.9 + Origin C format trees). Use when asked to make, reproduce, restyle or fix an Origin graph/opju in this repo, or when touching src/origin/, templates/ or a data/*/build.py.
 ---
 
 # Origin 2020 figures from Python
@@ -20,17 +20,34 @@ New rules from the user go into those docs (Korean, markdown tables), not into c
 - `examples/*.opju` are figures the user built by hand in the GUI — the ground truth for how a chart type is set up. Before building a chart type for the first time, dump the closest example (see **Learning from examples**) instead of guessing.
 - **Graph theme `themes/Paper2.oth`** is the user's system theme (`Origin.ini`: `GraphNewGraph=Paper2 (User)`): 4 pt outward ticks, 16/18 pt fonts, dotted gray Y major grid, legend line spacing −9, gray/red/blue/green color increments. Call `style.apply_theme(og)` right after creating a graph so other machines get it too. It copies the file into Origin's User Files `Themes/Graph` (never overwriting) and runs `themeApply2g theme:="Paper2"`. Only the theme **name** works: `themeApply2g` with a file path, or `ApplyFormat` of the `.oth` tree, returns success and changes nothing. The theme doesn't set axis/tick widths, so keep setting those explicitly (the tick dicts do).
 
+## Code layout: where things go
+
+| Where | What | Git |
+|---|---|---|
+| `src/origin/` | **Shared logic only**: session, style, layout, chart format builders, figure scaffolding. Anything a second figure could use goes here. | tracked |
+| `templates/<kind>.py` | One runnable build script per chart kind, reproducing an example on toy data. Starting points to copy. | tracked |
+| `data/<NN_name>/build.py` | **Per-plot script**: a copy of a template with that plot's data reading, colors, labels and layout numbers. | ignored (with the data) |
+
+Rules:
+- Never add a figure module under `src/`. A new figure is `data/<NN_name>/build.py`.
+- When a per-plot script needs something generic (a new helper, a fix to placement, a new format fragment), put it in `src/origin/` and call it; don't grow private copies in `data/`.
+- When a new chart kind appears (no template is close), write the figure, then turn the reusable shape of it into a new `templates/<kind>.py` (on toy data from `origin.toy_data`) so the next figure of that kind starts from it.
+- A fix to a template's behavior goes into the template too (and into `src/` if it is generic); copies already in `data/` are left alone unless asked.
+
 ## Workflow for a new figure
 
-1. Look at `data/<NN_name>/*.png` (target) and the TSV (data). Data folders are git-ignored; the user supplies them.
-2. Copy the closest existing script as a starting point → `src/origin/figures/<name>.py`: `proj_category.py` (heatmap + hatching) or a `toy_*.py` (bars, stacked, lines, panels). Keep data → worksheets → plots → layout (in inches) → export/save in that order.
-3. Run with a hang watchdog (a hidden Origin dialog can block COM forever):
+1. Look at `data/<NN_name>/*.png` (target, if any) and the TSV (data). Data folders are git-ignored; the user supplies them.
+2. Copy the closest template → `data/<NN_name>/build.py` (see **Templates**). Edit its docstring, the `CONFIG` block (`STEM` = TSV/output name, colors, patterns, titles, axis ranges, layout inches) and `read()` (TSV columns → the template's shape). Change `build()` only where the plot differs from the template.
+3. Run it — no arguments needed, it works on its own folder:
    ```
-   uv run python -X faulthandler -c "import faulthandler; faulthandler.dump_traceback_later(240, exit=True); from origin.figures.<name> import build; build()"
+   uv run python data/<NN_name>/build.py
    ```
+   `Figure` arms a 240 s hang watchdog (`faulthandler`, exits the process; a hidden Origin dialog can block COM forever) and always closes Origin.
 4. **Always look at the exported PNG** (`Read` the image) after every change; many settings are silently ignored. Compare with the target, iterate.
-   Also look at `<stem>_gray.png`, which `export_graph` writes with Origin's own grayscale export (`Image.Export.PagePixel(png, w, h, 8, 0, 1)`; `expGraph` has no gray option). Series must stay distinguishable in gray; if they don't, add hatching rather than more colors.
-5. Outputs: `data/<NN_name>/<stem>.opju` plus a preview `<stem>_origin.png`.
+   Also look at `<stem>_origin_gray.png`, which `export_graph` writes with Origin's own grayscale export (`Image.Export.PagePixel(png, w, h, 8, 0, 1)`; `expGraph` has no gray option). Series must stay distinguishable in gray; if they don't, add hatching rather than more colors.
+5. Outputs (`fig.save()`): `data/<NN_name>/<STEM>.opju`, `<STEM>_origin.png` (300 dpi at the page width), `<STEM>_origin_gray.png`; `fig.save(eps=True)` adds `<STEM>.eps`.
+
+Templates run on toy data by passing the folder: `uv run python templates/<kind>.py data/toy_<kind>` (create the toy TSVs with `uv run python -m origin.toy_data`). After changing anything in `src/origin/`, rerun the affected templates and compare their PNGs with the previous ones.
 
 If a run hangs: list `Get-Process Origin64` and kill **only** instances with an empty `MainWindowTitle` (automation). The one with a title is the user's own Origin session — never touch it.
 
@@ -45,7 +62,7 @@ copies the project (the original is never touched), then writes per graph: every
 
 To find what the user changed on purpose, also dump a default graph of the same plot type made on this machine and diff the flat trees (most nodes are theme defaults). Per-plot settings appear in the plot tree **and** in the layer tree (`Columns.ColumnN.*`); group settings appear in the layer tree under `Groups.GroupN.*`.
 
-What the examples use (all reproduced by the toys below):
+What the examples use (reproduced by the templates below):
 
 | Example | Technique |
 |---|---|
@@ -58,18 +75,62 @@ What the examples use (all reproduced by the toys below):
 
 Layout conventions seen in all of them: Y title two lines with `LineSpace −30`; legend above the frame, attached to the layer at a negative position; tick labels pulled toward the axis with `XOffset/YOffset`; colors from `style.GRAY/RED/BLUE/GREEN` (+ light tints for ablation steps). The examples sit at the left of a 7 in wide page; several of them have text overlapping (axis title over tick labels, colliding X labels) — the style docs, not the examples, are the authority on that.
 
-## Toy reproductions (`src/origin/figures/toy_*.py`, data in `data/toy_*/`)
+## Templates (`templates/*.py`)
 
-Each folder holds a synthetic TSV, `target.png` (the example's render) and the build output. Copy the closest toy when making a real figure of that kind:
+Each template is a complete build script: docstring, `CONFIG` block, `read(rows)`, `build(folder)`, `if __name__ == "__main__": build(data_dir(__file__))`. Toy inputs come from `uv run python -m origin.toy_data` (`data/toy_*/`, each with `target.png` = the example's render).
 
-| Toy | Shows how to |
-|---|---|
-| `toy_grouped_bar` | subset clusters from one plot, per-point color/pattern lists, per-point legend, measured layout (legend sets page width, labels set bottom margin), rotated cluster labels, reference line |
-| `toy_grouped_stacked` | stacked groups, group increment lists via the layer tree, axis break, placing objects on a broken axis (page px), arrows |
-| `toy_timeline_line` | line group settings via the layer tree (connect, width, color list), baseline + label |
-| `toy_panels` | linked panel layers, filled lines (ungrouped), special tick, boxed panel names, one Y title spanning panels |
+| Template | Run on | Shows how to |
+|---|---|---|
+| `grouped_bar.py` | `data/toy_grouped_bar` | clusters from ONE column plot (`charts.per_point_bars`), per-point legend (`layout.legend_points`), measured layout (legend sets page width, labels set bottom margin), rotated or horizontal cluster labels, `y = 1` reference line. Real use: `data/08_waterfall/build.py` |
+| `grouped_stacked.py` | `data/toy_grouped_stacked` | stacked groups (`charts.group_bars(stack=True)`), legend in stack order wrapped to the plot width, axis break + page-inch mapping `page_in()` for objects on a broken axis, split line, phase titles, arrowed notes |
+| `timeline_line.py` | `data/toy_timeline_line` | line group settings via the layer tree (connect, width, color list), gray baseline series + bold name, X title as text object |
+| `panels.py` | `data/toy_panels` | linked panel layers, filled lines (ungrouped), hidden "0" on upper panels, boxed panel names, one Y title spanning panels |
+| `heatmap_hatch.py` | `data/04_proj_category` | heatmap with text row/col labels, palette, color scale + side title, per-cell hatching with floating columns, off-axis legend keys. Applies **no** theme (`fig.plot(..., theme=False)`, as originally built from the `Heat_Map` template; the theme's effect on it is untested) |
 
 ## Helper API (`src/origin/`)
+
+`figure` — scaffolding of every build script:
+
+| Name | Purpose |
+|---|---|
+| `data_dir(__file__)` | Working folder: `argv[1]` if given (templates on toy data), else the script's folder |
+| `Figure(folder, stem)` | Context manager: hang watchdog + hidden `Origin` (`fig.og`); `fig.dir`, `fig.path(name)` |
+| `fig.tsv(name=None)` | Rows of `<stem>.tsv` as dicts. `read_tsv(path)`, `unique(values)` (first-seen order) also exported |
+| `fig.table(sheet, [Col(values, name, designation, units=, comments=)], book=None)` | Write a worksheet; first call creates the book, later calls add sheets. String values → text column; ragged columns padded with NaN/"". Returns `"[Book]Sheet"` |
+| `fig.plot(command, theme=True)` | Run a plot command that makes a new graph page, apply the house theme, return/remember the page name |
+| `fig.save(graph=None, eps=False)` | PNG + gray PNG at 300 dpi of the page width, optional EPS, `.opju` |
+
+`layout` — legend, page, text, lines (positions in page inches, top from the page top; objects placed in page px, which also works on broken axes):
+
+| Name | Purpose |
+|---|---|
+| `EDGE_PAD` (0.01) / `LEGEND_GAP` (0.06) | Page margin / legend → frame gap |
+| `legend_points(names, plot=1)` / `legend_plots(names, plots=None)` | Entry strings `\l(1)A \l(1,2)B …` / `\l(p)name` |
+| `fit_legend(og, entries, max_w=None)` → `(w, h, split)` | Fewest lines that fit `max_w` (default 7 in − margins), order kept, narrowest among equal line counts. Pass `max_w` = plot width to keep a narrow page |
+| `legend_text(entries, split)` | Explicit line split |
+| `fit_page(og, content_w, legend_w)` → page width | Wider of content and legend + margins; height 2.3 in |
+| `frame_below_legend(legend_h, bottom_room)` → `(top, height)` | Frame filling the height between the legend and the room reserved below |
+| `y_title(og, text, center_in)` | Rotated title against the left page edge, centered on `center_in`; multi-line → centered lines, −30% spacing. A title longer than the frame: center on the space below the legend `(fr.top - LEGEND_GAP + 2.3) / 2` |
+| `x_title(og, text, center_in, top_in)` | Horizontal title (text object) |
+| `x_labels(og, names, angle)` → `(objs, max_h)` / `place_x_labels(og, objs, anchors_in, top_in, angle)` | Cluster/category labels: create + measure first (they size the bottom margin), place after the frame exists. Horizontal ones centered on the anchor, rotated ones end at it |
+| `size_in(og, obj)` / `place_in(og, obj, left, top)` | Object size / top-left position in inches |
+| `line(og, name, x1, y1, x2, y2, line_style, width, color, arrow)` / `ref_line(og, x1, x2, y=1)` / `split_line(og, x, y1, y2)` | Line objects in axis units; reference = black short dot 2 pt, split = black dash 2 pt |
+| `text_at(og, name, text, x, y, **add_text_kw)` | Text centered on axis coordinates |
+
+`charts` — format-tree fragments and codes:
+
+| Name | Purpose |
+|---|---|
+| `HATCH_*`, `HATCHES` | Dense patterns: slash, backslash, cross, horizontal, vertical, grid (`HATCH_NONE` for the reference category) |
+| `LINE_SOLID/DASH/SHORT_DOT`, `CONNECT_STRAIGHT/STEP`, `TRANSPARENT`, `PLOT_*` type IDs | Codes |
+| `per_point_bars(colors, patterns, per_cluster)` | Plot format: one column plot as clusters with per-point color/pattern lists |
+| `group_bars(colors, patterns, per_cluster, stack=False)` | Layer format: grouped (optionally stacked) columns via group increment lists |
+| `bar_gaps(per_cluster)` | Style-guide gaps (20/15 %, or 0/10 % from 9 bars per cluster) |
+| `cluster_x_axis(n_rows, per_cluster)` | X axis: rows at 1..n, major ticks on cluster boundaries, labels off |
+| `value_x_axis(...)` / `value_y_axis(y_from, y_to, step, label_offset=25, minor=1)` | Numeric axes with house ticks, built-in titles hidden. Edit the returned dict for extras (breaks, fonts) |
+| `hide_zero_label()` / `boxed_text()` | Y-axis special tick hiding "0" / panel-name box format |
+
+`style.Frame(left, top, width, height, x_from, x_to, y_from, y_to)` maps page inches ↔ axis units: `ax_x/ax_y` (inch → axis), `page_x/page_y` (axis → inch; not across an axis break), `dy(inch)`, `top/bottom/middle`, `layer_dimension()`.
 
 `session.Origin` (context manager; hidden Origin; always exits):
 
@@ -150,17 +211,19 @@ Row *i* of the sheet sits at y = i (first row at the bottom; don't reverse Y —
 - `obj.x/.y` = center, `obj.dx/.dy` = size, in **axis units** (dy negative on a reversed axis).
 - `obj.left/.top/.width/.height` are in **page pixels** (`page.resx` = 600/in).
 - The **first** position assignment on a fresh object (legend, `label -s` text) often lands elsewhere (seen: −14.5 instead of 0.9). Always use `og.place(...)`, which assigns twice and verifies. For the legend use `style.legend_top_left` (attach to page first).
-- On a **broken axis**, axis-unit x inside the hidden region snaps to the region; place such objects in page px through your own mapping of the break (see `toy_grouped_stacked.page_in`). Axis-unit x left of the frame is also wrong there.
+- On a **broken axis**, axis-unit x inside the hidden region snaps to the region; place such objects in page px through your own mapping of the break (see `page_in` in `templates/grouped_stacked.py`). Axis-unit x left of the frame is also wrong there.
 - Rotated multi-line built-in titles (`yl`) ignore `left`; use a text object.
 - Axis titles you need to position precisely: hide the layer title and create `label -s -n Name "text"; Name.rotate = 90; Name.font = font(Arial); Name.fsize = 18`. Center-aligning multi-line text (`Alignment.Horizontal 1`) moves the anchor — set x/y afterwards.
 
 **Color scale**: object `Spectrum1`. `CustomFormat ".2"` only applies with `Extends.LabelsDisplayAuto = 0`. Bar width via `Layout.Thickness`; set `Spectrum1.dx = 1` then `x = ax(left edge) + 0.5`, `dy`/`y` for length/center. Its built-in title is awkward — hide it and use a text object.
 
-**Layout in inches**: compute positions in page inches, convert with helpers like `ax_x(inch)` / `ax_y(inch)` (see `proj_category.py`). After resizing page/layer, set **`layer.factor = 1`** or Origin scales all layer text by the resize ratio.
+**Layout in inches**: compute positions in page inches, convert with `style.Frame` (`ax_x/ax_y`, `page_x/page_y`). After resizing page/layer, set **`layer.factor = 1`** or Origin scales all layer text by the resize ratio.
 
 **Tick labels**: they are placed as if major ticks were drawn even when hidden → use label `XOffset`/`YOffset` (positive pulls toward the axis) to hug the frame. Rotated bottom labels with positive `Angle` end at their tick; check neighbours don't collide (perpendicular spacing = cell width × sin(angle) must exceed the text height).
 
-**Measured layout** (`toy_grouped_bar`): build the legend first and read its size (`style.build_legend`) → page width = max(content, legend + margins); create the rotated X labels and read their height → frame bottom; frame top = legend bottom + gap; then apply the layer `Dimension` in inches (`Frame.layer_dimension()`), then place labels/titles.
+**Measured layout** (`templates/grouped_bar.py`): build the legend first and read its size (`layout.fit_legend`) → page width = max(content, legend + margins) (`layout.fit_page`); create the X labels and read their height (`layout.x_labels`) → frame bottom; frame top = legend bottom + gap (`layout.frame_below_legend`); then apply the layer `Dimension` in inches (`Frame.layer_dimension()`), then place labels/titles.
+
+**Legend that doesn't fit one line**: `layout.fit_legend` finds the fewest lines (entry order kept). If even that leaves a short frame, say so to the user and suggest shorter entry names rather than shrinking fonts (08_waterfall: 6 long stage names → 3 lines, ~0.95 in frame).
 
 **Grouped bars from one plot**: rows in cluster order, a label-designated (`L`) or text X column, `plotxy iy:=[B]S!C plot:=203`; plot format `Subset {Size: k, Gap: 15}`, `Spacing.Gap 20`, per-point lists (see table); X axis `Value = k`, `FirstTickPosition 0.5`, minor ticks off → major ticks on cluster boundaries; tick labels off and one rotated text object per cluster. Legend `\l(1)A \l(1,2)B \l(1,3)C` (plot 1, points 1..k).
 
@@ -168,7 +231,7 @@ Row *i* of the sheet sits at y = i (first row at the bottom; don't reverse Y —
 
 **Filled lines / anything a group can't increment**: a `plotxy` line group only increments line color (`Increment.Nester [0]`); a fill-color list is stored but ignored and Nester can't be changed. Ungroup (`layer -gu`) and format each plot (`Line.{Color,LineFillArea 1}`, `Patterns.Above.Fill.FillColor`).
 
-**Panels sharing X** (`toy_panels`): first `plotxy ... ogl:=[<new>]`, further ones `ogl:=<new>` (adds a layer to the active graph). Layer 1 gets an inch `Dimension`; layer i ≥ 2 gets `Link {LinkTo 1, XAxisLink 1}` + `Dimension {Units 6, Left 0, Top 100·(i−1), Width 100, Height 100}`. Added layers come with their own legend (`label -r legend`) and other default fonts (set label/title font sizes explicitly). Hide upper panels' "0" label with a special tick (table). One text-object Y title centered on the stack; X title as a text object under the bottom panel.
+**Panels sharing X** (`templates/panels.py`): first `plotxy ... ogl:=[<new>]`, further ones `ogl:=<new>` (adds a layer to the active graph). Layer 1 gets an inch `Dimension`; layer i ≥ 2 gets `Link {LinkTo 1, XAxisLink 1}` + `Dimension {Units 6, Left 0, Top 100·(i−1), Width 100, Height 100}`. Added layers come with their own legend (`label -r legend`) and other default fonts (set label/title font sizes explicitly). Hide upper panels' "0" label with a special tick (table). One text-object Y title centered on the stack; X title as a text object under the bottom panel.
 
 **Range-labelled axes** (heatmap rows/cols): `RANGE_AXIS_WITH_TICKS` (major off, minor out, length ×2) + `Scale.MinorTicksCount 1` → ticks on cell boundaries.
 
@@ -189,4 +252,5 @@ Row *i* of the sheet sits at y = i (first row at the bottom; don't reverse Y —
 - Don't rewrite Python files with PowerShell `Set-Content`/`Get-Content` (ANSI/BOM mangles non-ASCII such as `–`); use the editor tools.
 - `DataPlot::GetFormat(..., true, true)` returns an **empty tree for plots in a group**; use `(..., true, false)` (done in `format_utils.c`/`inspect_utils.c`). That variant's paths are theme-style (`Global.*`, `Page.Layers.All...`); the layer tree's `Columns.ColumnN` has the classic per-plot nodes.
 - `plotxy ... ogl:=<new>` while a graph is active adds a **layer** to it; use `ogl:=[<new>]` (activate the workbook first) for a new graph page.
-- Canvas budget: at 2.3 in high, a one/two-line legend plus tilted X labels leaves a ~1 in frame — shorter than a two-line 18 pt Y title such as "Training Speedup / vs Dense". Keep Y titles short or accept a one-line legend; the toys show the overlap rather than hide it.
+- Canvas budget: at 2.3 in high, a one/two-line legend plus tilted X labels leaves a ~1 in frame — shorter than a two-line 18 pt Y title such as "Training Speedup / vs Dense". Keep Y titles short or accept a one-line legend; the templates show the overlap rather than hide it.
+- Windows has no bare `python` on PATH here; run everything through `uv run python`.

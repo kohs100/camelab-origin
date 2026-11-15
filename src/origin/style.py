@@ -101,6 +101,22 @@ class Frame:
     def ax_y(self, inch: float) -> float:
         return self.y_to - (inch - self.top) / self.height * (self.y_to - self.y_from)
 
+    def page_x(self, x: float) -> float:
+        """X axis value -> page inches from the left (not valid on a broken axis)."""
+        return self.left + (x - self.x_from) / (self.x_to - self.x_from) * self.width
+
+    def page_y(self, y: float) -> float:
+        """Y axis value -> page inches from the top."""
+        return self.top + (self.y_to - y) / (self.y_to - self.y_from) * self.height
+
+    @property
+    def bottom(self) -> float:
+        return self.top + self.height
+
+    @property
+    def middle(self) -> float:
+        return self.top + self.height / 2
+
     def dy(self, inch: float) -> float:
         """A vertical length in inches as axis units."""
         return inch / self.height * (self.y_to - self.y_from)

@@ -21,33 +21,42 @@ uv sync
 | `docs/origin_style.md` | 수치 서식 규격: 캔버스(최대 7 × 2.3 in), 글꼴, 축·눈금, 범례, 색 팔레트, 해칭, 내보내기 |
 | `docs/origin_style_aesthetic.md` | 레이아웃·표현 판단 기준: 공간 사용, 라벨 거리, 범례 위치, 색과 그레이스케일, 패널 |
 | `.claude/skills/origin-figures/SKILL.md` | Origin 자동화 방법, API, 서식 트리 노드, 레시피, 함정 정리 |
-| `src/origin/` | Python 패키지 (아래 참고) |
+| `src/origin/` | 공통 로직 Python 패키지 (아래 참고). 그림별 코드는 두지 않습니다 |
+| `templates/` | 차트 종류별 빌드 스크립트 템플릿. 새 그림은 여기서 복사해 시작합니다 |
 | `examples/` | 손으로 만든 참고 그래프 `.opju`와 컬러·그레이스케일 렌더링 |
 | `themes/Paper2.oth` | 연구실 기본 그래프 테마 |
-| `data/` | 그림별 데이터와 결과물. **git에 올리지 않습니다** (`.gitignore`) |
+| `data/` | 그림별 데이터, 빌드 스크립트(`build.py`), 결과물. **git에 올리지 않습니다** (`.gitignore`) |
 
 `src/origin/`:
 
 | 모듈 | 역할 |
 |---|---|
 | `session.py` | Origin COM 세션(`Origin`), LabTalk 실행, 워크시트 입출력, 서식 트리 적용, 오브젝트 배치(`place`), 저장, 내보내기 |
-| `style.py` | 디자인 규칙 상수와 헬퍼: 팔레트, 범례, 텍스트, 레이아웃(`Frame`), 테마 적용 |
+| `style.py` | 디자인 규칙 상수와 헬퍼: 팔레트, 범례, 텍스트, 좌표 변환(`Frame`), 테마 적용 |
+| `figure.py` | 빌드 스크립트 뼈대: 데이터 폴더, TSV 읽기, 워크시트(`Col`), 그래프 생성, 내보내기·저장, 멈춤 감시 |
+| `layout.py` | 배치 헬퍼: 범례 줄 나누기, 페이지 폭, 축 제목, 묶음 라벨, 기준선·구분선 |
+| `charts.py` | 자주 쓰는 서식 트리 조각: 묶음 막대, 누적 막대, 축, 해칭·선 코드 |
 | `oc/*.c` | Origin C 헬퍼 (서식 트리 저장·적용, 프로젝트 구조 덤프) |
 | `inspect.py` | 기존 `.opju`의 구조와 서식 트리 덤프 (원본은 건드리지 않음) |
 | `render.py` | `.opju`를 PNG와 그레이스케일 PNG로 렌더링 |
-| `figures/` | 그림 스크립트. `proj_category.py`(히트맵+해칭), `toy_*.py`(예제 기법 재현) |
+| `toy_data.py` | 템플릿용 합성 데이터를 `data/toy_*/`에 생성 |
+
+`templates/`: `grouped_bar.py`(묶음 막대), `grouped_stacked.py`(누적 막대 + 축 끊김), `timeline_line.py`(계단선), `panels.py`(X축 공유 패널), `heatmap_hatch.py`(히트맵 + 해칭).
 
 ## 사용법
 
-Claude Code로 만들 때는 `data/<번호_이름>/`에 TSV와 참고 PNG를 넣고 그림을 요청하면 됩니다. 직접 실행할 때는:
+Claude Code로 만들 때는 `data/<번호_이름>/`에 TSV와 참고 PNG를 넣고 그림을 요청하면 됩니다. Claude가 가장 가까운 템플릿을 `data/<번호_이름>/build.py`로 복사해 그 그림에 맞게 고칩니다. 공통으로 쓸 기능은 `src/origin/`에 추가합니다. 직접 실행할 때는:
 
 ```
 # 그림 빌드 (data/<폴더>/에 .opju, *_origin.png, *_origin_gray.png 생성)
-uv run python -m origin.figures.proj_category
+uv run python data/08_waterfall/build.py
 
-# 토이 예제: 입력 데이터 생성 후 빌드
-uv run python -m origin.figures.toy_data
-uv run python -m origin.figures.toy_grouped_bar
+# 새 그림: 템플릿을 복사해서 CONFIG와 read()를 고친 뒤 실행
+cp templates/grouped_bar.py data/09_new/build.py
+
+# 템플릿을 토이 데이터로 실행: 입력 데이터 생성 후 빌드
+uv run python -m origin.toy_data
+uv run python templates/grouped_bar.py data/toy_grouped_bar
 
 # 기존 프로젝트 분석 / 렌더링
 uv run python -m origin.inspect examples/example_grouped_bar.opju <출력 폴더>

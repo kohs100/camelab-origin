@@ -1,6 +1,6 @@
 """Write the synthetic inputs of the toy figures into data/toy_*/ (data/ is git-ignored).
 
-    uv run python -m origin.figures.toy_data
+    uv run python -m origin.toy_data
 
 Each toy's target.png is a render of the matching examples/*.opju; regenerate it with
 `uv run python -m origin.inspect examples/example_<name>.opju <dir>` and copy <dir>/Graph*.png.
@@ -10,7 +10,7 @@ import math
 import os
 import random
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
 
 
