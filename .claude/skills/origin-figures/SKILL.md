@@ -85,7 +85,7 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | `grouped_stacked.py` | `data/toy_grouped_stacked` | stacked groups (`charts.group_bars(stack=True)`), legend in stack order wrapped to the plot width, axis break + page-inch mapping `page_in()` for objects on a broken axis, split line, phase titles, arrowed notes |
 | `timeline_line.py` | `data/toy_timeline_line` | line group settings via the layer tree (connect, width, color list), gray baseline series + bold name, X title as text object |
 | `panels.py` | `data/toy_panels` | linked panel layers, filled lines (ungrouped), hidden "0" on upper panels, boxed panel names, one Y title spanning panels |
-| `heatmap_hatch.py` | `data/04_proj_category` | heatmap with text row/col labels, palette, color scale + side title, per-cell hatching with floating columns, off-axis legend keys. Applies **no** theme (`fig.plot(..., theme=False)`, as originally built from the `Heat_Map` template; the theme's effect on it is untested) |
+| `heatmap_hatch.py` | `data/04_proj_category` | heatmap with text row/col labels, palette, color scale + side title, per-cell hatching with floating columns, off-axis legend keys. The theme is applied like everywhere else; on this figure it changes no pixel (everything it sets is overridden explicitly) |
 
 ## Helper API (`src/origin/`)
 

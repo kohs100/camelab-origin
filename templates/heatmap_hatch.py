@@ -98,7 +98,7 @@ def build(folder):
 
         # --- heatmap + hatch overlay + legend keys on one layer -----------------------------
         graph = fig.plot(f"plotvm irng:={sh}!B:E format:=xacross rowpos:=label label:=L colpos:=xcol "
-                         f"type:=105 ogl:=<new template:=Heat_Map>;", theme=False)
+                         f"type:=105 ogl:=<new template:=Heat_Map>;")
         og.lt(f'palApply fname:="{pal}" scope:=active;')
         for k in range(len(CATEGORIES)):
             og.lt(f"plotxy iy:={hs}!({3 * k + 1},{3 * k + 2}:{3 * k + 3}) plot:={charts.PLOT_FLOAT_COLUMN} ogl:=[{graph}]1!;")
