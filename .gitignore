@@ -10,4 +10,6 @@ wheels/
 .venv
 
 # Figure data (supplied separately; generated .opju/.png land here too)
-data/
+# except the toy data that reproduces examples/ (see src/origin/toy_data.py)
+data/*
+!data/toy_*/
