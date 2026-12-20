@@ -15,12 +15,16 @@ LABEL_GAP = 0.015  # in; bottom edge of the axis line -> top of the X label ink
 # Measured on 300 dpi exports of 16 pt rotated labels at 20/30/45 deg (0.084-0.091 in): the ink
 # starts this far below the text object's box top. Zero text margins don't change it.
 TEXT_INK_TOP = 0.088
+# Same for horizontal 16 pt labels (cap height, e.g. "16K"), measured on a 300 dpi export
+# (20_seqlen_step): with the rotated value they run into the axis line.
+TEXT_INK_TOP_FLAT = 0.035
 
 
-def below_axis(gap: float = LABEL_GAP) -> float:
+def below_axis(gap: float = LABEL_GAP, angle: float = 20) -> float:
     """Frame bottom -> top of the X label text boxes, for an ink gap of `gap` inches below the
-    axis line (the frame edge is the line's center)."""
-    return style.FRAME_WIDTH_PT / 2 / 72 + gap - TEXT_INK_TOP
+    axis line (the frame edge is the line's center). `angle` 0 = horizontal labels."""
+    ink_top = TEXT_INK_TOP if angle else TEXT_INK_TOP_FLAT
+    return style.FRAME_WIDTH_PT / 2 / 72 + gap - ink_top
 
 
 # --- legend --------------------------------------------------------------------

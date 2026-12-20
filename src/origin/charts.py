@@ -28,10 +28,7 @@ PLOT_FLOAT_COLUMN, PLOT_STACKED_COLUMN = 207, 215
 
 
 def bar_gaps(per_cluster: int) -> dict:
-    """Spacing/Subset gaps from the style guide: 20% between bars and 15% between clusters,
-    or 0% / 10% when a cluster has 9 or more bars."""
-    if per_cluster >= 9:
-        return {"Spacing": {"Gap": 0}, "Subset": {"Size": per_cluster, "Gap": 10}}
+    """Spacing/Subset gaps from the style guide: 20% between bars and 15% between clusters."""
     return {"Spacing": {"Gap": 20}, "Subset": {"Size": per_cluster, "Gap": 15}}
 
 

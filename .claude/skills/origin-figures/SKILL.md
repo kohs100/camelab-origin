@@ -92,6 +92,7 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | `timeline_line.py` | `data/toy_timeline_line` | line group settings via the layer tree (connect, width, color list), gray baseline series + bold name, X title as text object |
 | `panels.py` | `data/toy_panels` | linked panel layers (theme applied after all layers exist), filled lines (ungrouped), hidden "0" on upper panels, boxed panel names, one Y title spanning panels |
 | `heatmap_hatch.py` | `data/04_proj_category` | heatmap with text row/col labels, palette, color scale + side title, per-cell hatching with floating columns, off-axis legend keys. Theme applied after the legend is created (the `Heat_Map` graph has none at first) |
+| `scatter.py` | `data/toy_scatter` | one X/Y pair per series (`plotxy iy:=([B]S!(1,2),[B]S!(3,4))`), ungrouped plots with per-series symbol color/shape (group increments don't take), series named by bold colored text, no legend. Real use: `data/24_cov_scatter/build.py` |
 
 ## Helper API (`src/origin/`)
 
@@ -111,7 +112,7 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | Name | Purpose |
 |---|---|
 | `EDGE_PAD` (0.01) / `LEGEND_GAP` (0.06) / `LABEL_GAP` (0.015) | Page margin / legend → frame gap / axis line → X label ink |
-| `below_axis(gap=LABEL_GAP)` | Frame bottom → top of the X label text boxes so the ink sits `gap` below the axis line. Use it both for the bottom margin (`below_axis() + label_h + EDGE_PAD`) and for `place_x_labels(..., fr.bottom + below_axis(), ...)`. Built on `TEXT_INK_TOP` (0.088 in): a rotated 16 pt text box starts that far above its ink (measured at 20/30/45°; zero text margins don't change it). Placing the box top at the axis leaves ~0.1 in of visible gap |
+| `below_axis(gap=LABEL_GAP)` | Frame bottom → top of the X label text boxes so the ink sits `gap` below the axis line. Use it both for the bottom margin (`below_axis() + label_h + EDGE_PAD`) and for `place_x_labels(..., fr.bottom + below_axis(), ...)`. Built on `TEXT_INK_TOP` (0.088 in): a rotated 16 pt text box starts that far above its ink (measured at 20/30/45°; zero text margins don't change it). Placing the box top at the axis leaves ~0.1 in of visible gap. **Horizontal labels: pass `angle=0`** (`TEXT_INK_TOP_FLAT` 0.035 in, measured; the rotated value puts them on the axis line) |
 | `legend_points(names, plot=1)` / `legend_plots(names, plots=None)` | Entry strings `\l(1)A \l(1,2)B …` / `\l(p)name` |
 | `fit_legend(og, entries, max_w=None)` → `(w, h, split)` | Fewest lines that fit `max_w` (default 7 in − margins), order kept, narrowest among equal line counts. Pass `max_w` = plot width to keep a narrow page |
 | `legend_text(entries, split)` | Explicit line split |
@@ -133,7 +134,7 @@ Each template is a complete build script: docstring, `CONFIG` block, `read(rows)
 | `per_point_bars(colors, patterns, per_cluster)` | Plot format: one column plot as clusters with per-point color/pattern lists |
 | `set_group_line_widths(og, n_plots, border=1, hatch=1)` | Bar border / hatch widths of a grouped column plot (ungroup → set → regroup). Call before `group_bars` |
 | `group_bars(colors, patterns, per_cluster, stack=False)` | Layer format: grouped (optionally stacked) columns via group increment lists |
-| `bar_gaps(per_cluster)` | Style-guide gaps (20/15 %, or 0/10 % from 9 bars per cluster) |
+| `bar_gaps(per_cluster)` | Style-guide gaps: 20 % between bars, 15 % between clusters (grouped bar default) |
 | `cluster_x_axis(n_rows, per_cluster)` | X axis: rows at 1..n, major ticks on cluster boundaries, labels off |
 | `value_x_axis(...)` / `value_y_axis(y_from, y_to, step, label_offset=25, minor=1)` | Numeric axes with house ticks, built-in titles hidden. Edit the returned dict for extras (breaks, fonts) |
 | `hide_zero_label()` / `boxed_text()` | Y-axis special tick hiding "0" / panel-name box format |
@@ -236,10 +237,12 @@ Row *i* of the sheet sits at y = i (first row at the bottom; don't reverse Y —
 **Grouped bars from one plot**: rows in cluster order, a label-designated (`L`) or text X column, `plotxy iy:=[B]S!C plot:=203`; plot format `Subset {Size: k, Gap: 15}`, `Spacing.Gap 20`, per-point lists (see table); X axis `Value = k`, `FirstTickPosition 0.5`, minor ticks off → major ticks on cluster boundaries; tick labels off and one rotated text object per cluster. Legend `\l(1)A \l(1,2)B \l(1,3)C` (plot 1, points 1..k).
 
 **Grouped / stacked columns** (several Y columns): `plotxy iy:=[B]S!(1,2:6) plot:=203` (always include the X column — `(2:6)` alone is read as X, Y, error columns). Their group settings go through the **layer** tree: `Groups.Group1.Increment.{BackgroundColor, BorderColor, PatternStyle}` lists, `Groups.Group1.{Spacing.Gap, Subset.{Size,Gap}}`; `Stack.Offset 1` stacks. Set `BorderColor` too or borders follow the default increment colors. **Border and hatch line widths can't be set that way**: `Groups.Group1.Pattern.{Border.Width, Fill.Pattern.Width}` stay at 0.5 whatever ApplyFormat gets (group, members, `Columns.ColumnN`). Ungroup (`layer -gu`), set each plot, regroup (`layer -g`) → stored as 1; regrouping resets the increments, so do it first: `charts.set_group_line_widths(og, n)` then `charts.group_bars(...)`. Check widths by pixels (1 pt = 4 px at 300 dpi), not by eye.
+- **`Increment.PatternStyle` does not render** (seen on `templates/grouped_stacked.py` toy output and 25_prune_freq: all fills plain). Workaround in `data/25_prune_freq/build.py`: plot **cumulative sums**, largest first (plot 1 = total), ungroup (`layer -gu`; that also drops `Stack.Offset`, hence the cumulative data) and set fill color/pattern/border/gaps per plot; the smaller bars are drawn over the larger ones. The template still shows the bug.
 
 **Filled lines / anything a group can't increment**: a `plotxy` line group only increments line color (`Increment.Nester [0]`); a fill-color list is stored but ignored and Nester can't be changed. Ungroup (`layer -gu`) and format each plot (`Line.{Color,LineFillArea 1}`, `Patterns.Above.Fill.FillColor`).
 
 **Panels sharing X** (`templates/panels.py`): first `plotxy ... ogl:=[<new>]`, further ones `ogl:=<new>` (adds a layer to the active graph). Layer 1 gets an inch `Dimension`; layer i ≥ 2 gets `Link {LinkTo 1, XAxisLink 1}` + `Dimension {Units 6, Left 0, Top 100·(i−1), Width 100, Height 100}`. Added layers come with their own legend (`label -r legend`) and miss the theme unless it is applied after they exist (`fig.plot(..., theme=False)`, add layers, `style.apply_theme(og)`). Hide upper panels' "0" label with a special tick (table). One text-object Y title centered on the stack; X title as a text object under the bottom panel.
+- **Objects that cross panels get clipped at their layer's frame in exports** (the GUI shows them whole): with the layer's `Display.ClipToFrame 1` (the default), a line object belonging to one layer is cut at that layer's frame, even when it is page-attached and whatever `BehindData` is set to. Verified on data/timeline_why: two dashed lines in layer 3 spanning the upper panels were lost. Either draw one segment per panel in that panel's layer (`data/12_kernel_timeline/build.py`), or set `Display.ClipToFrame 0` on that layer. The second also lets that layer's data draw past its axis range.
 
 **Range-labelled axes** (heatmap rows/cols): `RANGE_AXIS_WITH_TICKS` (major off, minor out, length ×2) + `Scale.MinorTicksCount 1` → ticks on cell boundaries.
 

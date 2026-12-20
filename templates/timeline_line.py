@@ -22,8 +22,9 @@ Y_FROM, Y_TO, Y_STEP, Y_FIRST_TICK = 0.8, 2.4, 1, 1
 BASELINE = (1, "Dense")  # (y, name) drawn as a gray series; None for none
 LAYER_LEFT, LAYER_W = 0.68, 1.62
 RIGHT_PAD = 0.16  # half of the last X tick label sticks out past the frame
-BOTTOM_ROOM = 0.45  # in below the frame: tick labels + X title
-X_TITLE_TOP = 0.13  # in; frame bottom -> X title box top (the box has leading above the text)
+BOTTOM_ROOM = 0.47  # in below the frame: tick labels + X title
+X_LABEL_OFFSET = 50  # pulls the X tick labels toward the axis
+X_TITLE_TOP = 0.17  # in; frame bottom -> X title box top (the box has leading above the text)
 
 
 def read(rows):
@@ -46,7 +47,7 @@ def build(folder):
             "Dimension": fr.layer_dimension(),
             "Groups": {"Group1": {"Increment": {"LineColor": [c for _, _, c in SERIES]},
                                   "Line": {"Connect": CONNECT, "Width": 3}}},
-            "Axes": {**charts.value_x_axis(xs[0], xs[-1], X_STEP),
+            "Axes": {**charts.value_x_axis(xs[0], xs[-1], X_STEP, label_offset=X_LABEL_OFFSET),
                      **charts.value_y_axis(Y_FROM, Y_TO, Y_STEP, label_offset=15, first_tick=Y_FIRST_TICK)},
         })
         og.lt("layer.factor = 1; doc -uw;")

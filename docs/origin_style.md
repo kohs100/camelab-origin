@@ -54,8 +54,8 @@ Origin 2020으로 만드는 그림에 공통으로 적용하는 수치 서식입
 | 항목 | 값 |
 |---|---|
 | 막대 테두리 | 검정 1 pt |
-| 막대 간격 (Gap between bars) | 20% (stacked 묶음은 10%) |
-| 묶음 사이 간격 (Subset gap) | 15% (묶음이 9개 이상 막대로 이루어지면 10%, 막대 간격 0%) |
+| 막대 간격 (Gap between bars) | 20% (grouped bar 기본값; stacked 묶음은 10%) |
+| 묶음 사이 간격 (Subset gap) | 15% |
 | 선 그래프 선 두께 | 3 pt |
 | Scatter symbol 크기 | 3 |
 | 기준선 (예: y = 1) | 검정 short dot 2 pt (Line style 6). 회색 실선 기준 시리즈는 3 pt |

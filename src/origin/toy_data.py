@@ -54,6 +54,14 @@ def main():
         rows.append(f"{s}\t{a:.4f}\t{b:.4f}")
     _write("toy_timeline_line", "timeline.tsv", rows)
 
+    # correlation scatter: speedup vs coefficient of variation, two models
+    rows = ["model\tcov\tspeedup"]
+    for model, n, cmax, base, gain in (("Q2.5-70B", 560, 1.75, 2.6, 1.0), ("L3.1-70B", 280, 1.05, 1.9, 1.3)):
+        for _ in range(n):
+            c = random.uniform(0.05, cmax)
+            rows.append(f"{model}\t{c:.4f}\t{base + gain * c * c + random.uniform(-0.08, 0.08):.4f}")
+    _write("toy_scatter", "scatter.tsv", rows)
+
     # panels: 3 variants x utilization of 3 engines over time (us)
     # Levels and phase times read off examples/example_stacked_timeline_filled.png: overhead drops
     # to 0 between its two parts (~88-100 us), and every phase edge ramps over a few us.
